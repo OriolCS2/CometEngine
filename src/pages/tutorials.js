@@ -14,6 +14,7 @@ import physicsMd from '../tutorials/physics.md?raw';
 import inputMd from '../tutorials/input.md?raw';
 import inputActionsMd from '../tutorials/input-actions.md?raw';
 import uiMd from '../tutorials/ui-system.md?raw';
+import layoutProfilesMd from '../tutorials/layout-profiles.md?raw';
 import audioMd from '../tutorials/audio.md?raw';
 import navigationMd from '../tutorials/navigation.md?raw';
 import networkingMd from '../tutorials/networking.md?raw';
@@ -116,6 +117,14 @@ const TUTORIALS = [
     category: 'UI',
     blurb: 'Canvas, RectTransform anchoring, buttons, text, layouts and input events.',
     md: uiMd,
+  },
+  {
+    id: 'layout-profiles',
+    title: 'Layout Profiles: One UI for Every Screen',
+    icon: 'fa-mobile-screen',
+    category: 'UI',
+    blurb: 'Landscape and portrait layouts, per-profile overrides, layout slots and the safe area.',
+    md: layoutProfilesMd,
   },
   {
     id: 'audio',

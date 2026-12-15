@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>Layout Profiles: One UI for Every Screen — Comet Engine</title>
+  <meta name="description" content="A phone held upright, the same phone turned sideways, a tablet, an ultrawide monitor, a browser window someone keeps resizing — your game will be shown on al…" />
+  <link rel="canonical" href="https://www.cometengine.org/tutorials/layout-profiles/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Comet Engine" />
+  <meta property="og:title" content="Layout Profiles: One UI for Every Screen — Comet Engine" />
+  <meta property="og:description" content="A phone held upright, the same phone turned sideways, a tablet, an ultrawide monitor, a browser window someone keeps resizing — your game will be shown on al…" />
+  <meta property="og:url" content="https://www.cometengine.org/tutorials/layout-profiles/" />
+  <meta property="og:image" content="https://www.cometengine.org/tutorials/layout-profiles-hero.png" />
+  <meta property="og:image:alt" content="The same menu in the Landscape and Portrait layout profiles: side by side in Landscape, stacked in Portrait." />
+  <meta property="og:image:width" content="1456" />
+  <meta property="og:image:height" content="640" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Layout Profiles: One UI for Every Screen — Comet Engine" />
+  <meta name="twitter:description" content="A phone held upright, the same phone turned sideways, a tablet, an ultrawide monitor, a browser window someone keeps resizing — your game will be shown on al…" />
+  <meta name="twitter:image" content="https://www.cometengine.org/tutorials/layout-profiles-hero.png" />
+  
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [{"@type":"ListItem","position":1,"name":"Home","item":"https://www.cometengine.org/"},{"@type":"ListItem","position":2,"name":"Tutorials","item":"https://www.cometengine.org/tutorials/"},{"@type":"ListItem","position":3,"name":"Layout Profiles: One UI for Every Screen","item":"https://www.cometengine.org/tutorials/layout-profiles/"}]
+    }
+    </script>
+  
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Primary SEO -->
+  
+  
+  <meta name="keywords"
+    content="Comet Engine, CometEngine, 2D game engine, game engine, C++ game engine, AngelScript, gamedev, game development, indie game engine, 2D lighting, tilemap editor, Box2D physics, cross-platform game engine, make 2D games" />
+  <meta name="author" content="Oriol Capdevila" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#0f1420" />
+  <meta name="google-site-verification" content="uslMmApdBu7IXs_MODS_2QU79n_beQ_g-F6HLGKHxwY" />
+  
+
+  <!-- Icons -->
+  <link rel="icon" type="image/png" href="/logo.png" />
+  <link rel="apple-touch-icon" href="/logo.png" />
+
+  <!-- Open Graph (link previews on Discord, Facebook, LinkedIn, WhatsApp, etc.) -->
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+  <!-- Twitter / X card -->
+  
+  
+  
+  
+
+  <!-- Structured data for search engines -->
+  
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script type="module" crossorigin src="/assets/index-DmykjBmh.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dnat-JbF.css">
+</head>
+
+<body>
+  <nav>
+    <div class="nav-container">
+      <a href="/" class="logo-link">
+        <img src="/logo.png" alt="CometEngine Logo" id="nav-logo" />
+        <span>Comet Engine</span>
+      </a>
+      <div class="nav-right">
+        <div class="nav-links">
+          <a href="/" id="nav-home">Home</a>
+          <a href="/marketplace" id="nav-marketplace">Marketplace</a>
+          <a href="/releases" id="nav-releases">Releases</a>
+          <a href="/cli" id="nav-cli">CLI</a>
+          <a href="/tutorials" id="nav-tutorials">Tutorials</a>
+          <a href="/docs" id="nav-docs">Documentation</a>
+          <a href="https://github.com/OriolCS2/CometEngine/issues/new" target="_blank" rel="noopener noreferrer"
+            id="nav-bug">Report Bug</a>
+        </div>
+        <div class="nav-auth" id="nav-auth"></div>
+      </div>
+    </div>
+  </nav>
+
+  <main id="app"><article class="tut-prerender"><h1>Layout Profiles: One UI for Every Screen</h1>
+<p>A phone held upright, the same phone turned sideways, a tablet, an ultrawide monitor, a browser window someone keeps resizing — your game will be shown on all of them. Anchors alone stretch a landscape menu onto a portrait phone; they don&#39;t rearrange it. <strong>Layout profiles</strong> do. You name the shapes your game is designed for (<em>Landscape</em>, <em>Portrait</em>, ...), and Comet picks the right one every frame from the shape of the game area. Each entity can keep different values per profile, and whole widgets can move to a different place of the screen when the profile changes — all authored visually, with no code.</p>
+<p><img src="/tutorials/layout-profiles-hero.png" alt="The same menu in the Landscape and Portrait layout profiles: side by side in Landscape, stacked in Portrait."></p>
+<blockquote>
+<p>[!NOTE]
+This tutorial builds on <a href="/tutorials/ui-system">Building User Interfaces</a>. It assumes you know what a Canvas, a RectTransform and a Horizontal/Vertical Layout are. Every example here uses only Comet&#39;s default UI widgets.</p>
+</blockquote>
+<h2>The idea in one minute</h2>
+<p>Four pieces work together:</p>
+<ol>
+<li><strong>Layout profiles</strong> (Project Settings) — named ranges of <em>aspect ratio</em> (width ÷ height). At any moment exactly one profile is <strong>active</strong>.</li>
+<li><strong>Layout Profile Overrides</strong> (a behaviour) — the values an entity uses in each profile other than its base: other anchors, another layout direction, another padding, disabled in one profile...</li>
+<li><strong>Layout Slot</strong> and <strong>Layout Slot Content</strong> (two behaviours) — a widget is <em>moved</em> to a different parent when the profile changes, so one widget serves every layout without being duplicated.</li>
+<li><strong>Helpers</strong> that follow the screen by themselves: <strong>Safe Area</strong>, <strong>Aspect Ratio Fitter</strong> and <strong>Camera Fit</strong>.</li>
+</ol>
+<p>A project with no profile behaves exactly as before: one layout, no switching. You opt in by adding profiles.</p>
+<h2>Project Settings → Layout Profiles</h2>
+<p>Open <strong>Project Settings → Layout Profiles</strong>. A new project has no profile; the quickest start is <strong>Add Landscape And Portrait</strong>, which creates the two standard ones:</p>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Min Aspect</th>
+<th>Max Aspect</th>
+<th>Reference Resolution</th>
+<th>Device Orientations</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Landscape</td>
+<td>1</td>
+<td>0 (no limit)</td>
+<td>1920 × 1080</td>
+<td>Landscape Left, Landscape Right</td>
+</tr>
+<tr>
+<td>Portrait</td>
+<td>0</td>
+<td>1</td>
+<td>1080 × 1920</td>
+<td>Portrait, Portrait Upside Down</td>
+</tr>
+</tbody></table>
+<p><img src="/tutorials/layout-profiles-settings.png" alt="Project Settings → Layout Profiles with the Landscape and Portrait profiles and two slot tags."></p>
+<p>Profiles are shown as tabs. <strong>Add Profile</strong> appends one, <strong>Order Profiles</strong> opens a list to change their priority, <strong>Remove Profile</strong> deletes the selected one, and each tab has these fields:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Name</strong></td>
+<td>The name scripts use (<code>Window::IsLayoutProfile(&quot;Portrait&quot;)</code>). Everything else stores the profile&#39;s internal <strong>id</strong>, so renaming or reordering profiles never breaks a scene.</td>
+</tr>
+<tr>
+<td><strong>Min Aspect</strong></td>
+<td>Smallest width ÷ height the profile is active at (inclusive).</td>
+</tr>
+<tr>
+<td><strong>Max Aspect</strong></td>
+<td>Width ÷ height the profile stops at (exclusive). <code>0</code> means no upper limit.</td>
+</tr>
+<tr>
+<td><strong>Reference Resolution</strong></td>
+<td>The resolution the UI of this profile is designed at. Canvases set to follow the profile use it (see below).</td>
+</tr>
+<tr>
+<td><strong>Screen Match</strong></td>
+<td>How those canvases match the screen to the reference: <em>Width Or Height</em> (with a <strong>Match</strong> slider, 0 = width, 1 = height), <em>Expand</em> or <em>Shrink</em>.</td>
+</tr>
+<tr>
+<td><strong>Device Orientations</strong></td>
+<td>The orientations a phone or tablet may rotate to while this profile is allowed. Only orientations also enabled in the Window settings are used.</td>
+</tr>
+</tbody></table>
+<p>Two more settings sit above the tabs:</p>
+<ul>
+<li><strong>Hysteresis</strong> (default <code>0.05</code>) — how far past its range the active profile is kept. Without it, a window resized right on the boundary between two profiles would flicker between them.</li>
+<li><strong>Slot Tags</strong> — the names that Layout Slots and Layout Slot Contents pick from (<code>Menu</code>, <code>News</code>, <code>Header</code>...). Type a name and press <strong>Add Tag</strong>; double-click a tag to rename it. Slots keep the tag&#39;s id, so a rename is applied everywhere at once.</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+More than two profiles are fine. A common third one is <em>Tablet</em> (aspect <code>1.2</code> to <code>1.5</code>) placed <strong>before</strong> Landscape: when two ranges overlap, the profile that comes first wins.</p>
+</blockquote>
+<h3>How the active profile is picked</h3>
+<p>Every frame Comet measures the game area and runs three steps:</p>
+<ol>
+<li>If the current profile still contains the aspect, widened by the hysteresis, it stays.</li>
+<li>Otherwise the <strong>first</strong> allowed profile (in the order of the list) whose range contains the aspect wins.</li>
+<li>If no range contains it, the allowed profile whose range is <strong>closest</strong> wins.</li>
+</ol>
+<p>So turning a phone, resizing a window or picking another size in the editor&#39;s Game panel switches the profile while the game runs.</p>
+<h3>Limiting a scene to some profiles</h3>
+<p>Not every scene needs every layout. A match scene may be landscape-only while the menus support both. Select the scene asset and set its <strong>Layout Profiles</strong> field: with <em>All</em> it switches between every profile; with a selection it only uses those while it is loaded, and on Android and iOS the device only rotates to the orientations those profiles allow.</p>
+<p>Scripts can narrow it further at runtime with <code>Window::SetAllowedLayoutProfiles()</code> and go back to the scene&#39;s list with <code>Window::ClearAllowedLayoutProfiles()</code>.</p>
+<h3>Black bars past a profile&#39;s range</h3>
+<p>In <strong>Project Settings → Window</strong>, set <strong>Viewport Aspect Ratio</strong> to <strong>Layout Profile</strong>. When the game area has a shape that no allowed profile covers — a landscape-only scene on a portrait screen, say — the game keeps the nearest allowed shape and fills the rest of the window with bars, instead of stretching.</p>
+<h2>Making a canvas follow the profile</h2>
+<p>A <strong>Canvas</strong> in <em>Screen Space</em> scaled with <strong>Scale With Screen Size</strong> has a <strong>Reference</strong> field:</p>
+<ul>
+<li><strong>Layout Profile</strong> — the reference resolution and screen match come from the active profile. The inspector shows which ones are in use right now (for example <code>Portrait: 1080 x 1920, Expand</code>).</li>
+<li><strong>Custom</strong> — the canvas uses its own Reference Resolution and Screen Match Mode. This is the default for a new canvas, so older scenes keep working unchanged.</li>
+</ul>
+<p><img src="/tutorials/layout-profiles-canvas.png" alt="A Canvas whose Reference follows the active layout profile."></p>
+<p>Use <strong>Layout Profile</strong> for the canvases of screens that change shape: the UI is then designed at 1920 × 1080 in Landscape and at 1080 × 1920 in Portrait, so a 40-pixel button is the same physical size in both.</p>
+<h2>Previewing profiles in the editor</h2>
+<p>You don&#39;t need a phone to work on a portrait layout. The size picker of the <strong>Game</strong> panel decides which profile is active in the editor: <em>16:9 Aspect</em> or <em>Full HD</em> selects Landscape, while <em>9:16 Aspect (Vertical)</em>, <em>9:20 Aspect (Mobile)</em> or <em>iPhone 12/13 (390x844)</em> select Portrait. Custom sizes you add to the picker count too. The swap is instant, in edit mode as well as in play mode.</p>
+<h2>Layout Profile Overrides: other values per profile</h2>
+<p>Most of the time a portrait layout is the landscape one with a handful of changes: these anchors, that direction, this panel hidden. <strong>Layout Profile Overrides</strong> stores exactly those changes and nothing else.</p>
+<p>Every entity has a <strong>base profile</strong> — the first profile of the list unless you choose another. What the scene file holds are the values of the base profile, and every profile without values of its own uses them. The overrides keep, per profile, only the fields that differ.</p>
+<h3>Recording changes for a profile</h3>
+<p>The workflow is <em>pick a size, then edit</em>:</p>
+<ol>
+<li>In the Game panel, pick a size that selects <strong>another</strong> profile than the base — <em>9:16 Aspect (Vertical)</em> for Portrait.</li>
+<li>A card appears at the top of the Inspector: <strong>Editing layout profile Portrait</strong> — <em>Changes to the selected entities are kept for Portrait only. Their base profile is Landscape.</em></li>
+<li>Change the entity as usual — in the inspector, with the Rect tool, or through undo/redo. If the entity has no Layout Profile Overrides yet, the behaviour is added for you.</li>
+<li>Switch the Game panel back to 16:9: the entity shows its base values again. Switch to 9:16: your portrait values are back.</li>
+</ol>
+<p><img src="/tutorials/layout-profiles-recording.png" alt="Editing the Portrait profile: the card at the top of the Inspector, and the Layout Profile Overrides behaviour with one tab per profile."></p>
+<p>The card has three controls:</p>
+<ul>
+<li><strong>Record</strong> — on by default. Turn it off to change the base for the rest of the session even while another profile is shown; the card then reads <em>recording off</em>.</li>
+<li><strong>Revert</strong> — drop the values of this profile on the selected entities, so they show the base again.</li>
+<li><strong>Apply To Base</strong> — make what the selected entities show now their base values, used by every profile without values of its own.</li>
+</ul>
+<p>The scene is always saved with the base values, whatever profile the Game panel shows.</p>
+<h3>What can be overridden</h3>
+<p>The fields that make sense to change per screen shape, plus whether the entity — or any of its behaviours — is enabled. The ones you will use most:</p>
+<ul>
+<li><strong>RectTransform</strong> — size, anchored position, pivot, anchors and offsets.</li>
+<li><strong>Horizontal / Vertical Layout</strong> — <strong>Direction</strong>, spacing, padding and child alignment.</li>
+<li><strong>Grid Layout</strong> — cell size, constraint count, spacing, padding and child alignment.</li>
+<li><strong>Text</strong> — font size, auto size with its min and max, bold / italic / underline / strikethrough, horizontal and vertical alignment, outline size and color.</li>
+<li><strong>Image</strong> — the sprite.</li>
+<li><strong>Layout Element Constraints</strong> — min, preferred and max size, flex and <em>Ignore Layout</em>.</li>
+<li><strong>Safe Area</strong>, <strong>Aspect Ratio Fitter</strong>, <strong>Canvas Group</strong>, <strong>Layout Slot Content</strong> (its order) and the main fields of scroll views, sliders and toggles.</li>
+<li><strong>The entity&#39;s enabled state</strong> — hide a panel in one profile only.</li>
+</ul>
+<p>Fields that are not on the list (a layout&#39;s fit modes, for example) always use the base value: changing them while recording changes the base.</p>
+<h3>The inspector of the behaviour</h3>
+<p>The <strong>Layout Profile Overrides</strong> behaviour shows a <strong>Base Profile</strong> combo and one tab per profile; an eye icon marks the profile applied now. Each tab has a <strong>Values</strong> list with the overridden fields, written <em>Behaviour.Field</em> (<code>RectTransform.Size</code>, <code>HorizontalLayout.Direction</code>...) next to their value. Select one to edit it, or remove it with <strong>−</strong>. Changing the base profile moves the values around so that every profile keeps looking exactly the same.</p>
+<blockquote>
+<p>[!IMPORTANT]
+Overrides need at least two profiles. With one profile (or none) there is nothing to switch to, and the behaviour&#39;s inspector says <em>Values per layout profile need at least two profiles</em>.</p>
+</blockquote>
+<h3>Direction: a row that becomes a column</h3>
+<p>Horizontal and Vertical Layout share a <strong>Direction</strong> field. Changing it turns one into the other while keeping every value, and script fields that pointed to the layout keep pointing to it when their type allows (<code>SingleDirectionLayout</code>, <code>LayoutBase</code> or <code>Behaviour</code>). Since Direction is an overridable field, a profile can override it: a row of panels in Landscape becomes a column in Portrait only. The inspector keeps the component&#39;s name, so it may say <em>Horizontal Layout</em> while its Direction shows <em>Vertical</em>.</p>
+<h2>Worked example: a main menu for both orientations</h2>
+<p>Let&#39;s build a main menu that is a sidebar plus a content panel in Landscape and a stacked layout in Portrait. Everything here comes from the Hierarchy&#39;s <strong>UI</strong> menu with its default look.</p>
+<p><strong>1. The canvas.</strong> Create a <strong>UI → Canvas</strong>. In its Screen Space settings pick <strong>Scale With Screen Size</strong> and set <strong>Reference</strong> to <strong>Layout Profile</strong>.</p>
+<p><strong>2. The structure.</strong> Under the canvas:</p>
+<pre><code class="language-text">Canvas                      (Canvas, Reference: Layout Profile)
+├── Title                   (Text)
+└── Body                    (Panel + Horizontal Layout)
+    ├── Menu                (Panel + Vertical Layout)
+    │   ├── Play            (Button)
+    │   ├── Options         (Button)
+    │   └── Quit            (Button)
+    └── News                (Panel + Vertical Layout)
+        ├── Headline        (Text)
+        └── Details         (Text)
+</code></pre>
+<ul>
+<li><strong>Title</strong> is anchored to the top, stretched horizontally.</li>
+<li><strong>Body</strong> stretches over the rest of the canvas, with a <strong>Horizontal Layout</strong> (spacing 40, padding 40, child alignment <em>Middle Center</em>): Menu on the left, News on the right.</li>
+<li><strong>Menu</strong> is 600 × 800 with a <strong>Vertical Layout</strong> that stacks the three 520 × 120 buttons; <strong>News</strong> is 1160 × 800 with another one for its two texts.</li>
+</ul>
+<p>Leave the fit modes of these layouts on <em>None</em>: the panels keep the sizes you give them, and the profiles below change those sizes.</p>
+<p>With the Game panel on <strong>16:9 Aspect</strong>, this is the landscape menu. It is also the base: Landscape is the first profile.</p>
+<p><strong>3. The portrait values.</strong> Switch the Game panel to <strong>9:16 Aspect (Vertical)</strong>. The Inspector card now reads <em>Editing layout profile Portrait</em>. Then:</p>
+<ul>
+<li>Select <strong>Body</strong> and change its Horizontal Layout&#39;s <strong>Direction</strong> to <strong>Vertical</strong>: Menu and News now stack.</li>
+<li>Select <strong>Menu</strong> and make it 960 × 440, then <strong>News</strong> and make it 960 × 1160, so both use the full width of the phone. Narrow <strong>Headline</strong> and <strong>Details</strong> to 900 the same way.</li>
+<li>Select <strong>Title</strong> and raise its <strong>Font Size</strong> (120 here) so it reads well on a phone.</li>
+</ul>
+<p>Each of those entities now has a <strong>Layout Profile Overrides</strong> behaviour with a <em>Portrait</em> tab listing exactly those changes.</p>
+<p><img src="/tutorials/layout-profiles-portrait.png" alt="The finished menu: Portrait shown in the Game panel, with the Body&#39;s overrides in the Inspector."></p>
+<p><strong>4. Try it.</strong> Flip the Game panel between 16:9 and 9:16, or press Play and drag the size picker around: the menu rearranges itself on the spot. The buttons, their <em>On Click</em> events and every script reference are the same objects in both layouts — nothing was duplicated.</p>
+<h2>Layout Slots: moving widgets between layouts</h2>
+<p>Overrides change values in place. Sometimes the two layouts are different enough that it is simpler to build <strong>two containers</strong>, one per profile, and move the widgets between them. That&#39;s what <strong>Layout Slot</strong> and <strong>Layout Slot Content</strong> do.</p>
+<ul>
+<li>A <strong>Layout Slot</strong> marks a place of a layout with a <strong>slot tag</strong> (<code>Menu</code>, <code>News</code>...).</li>
+<li>A <strong>Layout Slot Content</strong> on a widget names the tag it wants. Whenever the active profile changes, the widget moves to the <strong>active</strong> slot of that tag — a slot whose entity is enabled in the hierarchy.</li>
+<li>Its <strong>Order</strong> sorts the widgets that share a slot: lower values come first.</li>
+<li><strong>Override Per Profile</strong> can send the widget to another tag in a given profile.</li>
+<li>When no active slot has the tag, the widget goes back to the parent the scene holds it under.</li>
+</ul>
+<p>The widget is the same entity the whole time, so it keeps its state, its scripts and every reference to it. Under a RectTransform it keeps its own anchors and offsets, so it lays itself out the same way in every slot.</p>
+<blockquote>
+<p>[!NOTE]
+If several enabled slots share a tag, the one closest to the widget in the hierarchy wins. Keep one active slot per tag per screen and you never need to think about it.</p>
+</blockquote>
+<h3>Worked example: two layouts, one set of widgets</h3>
+<p>Same menu, different approach. Add two slot tags, <strong>Menu</strong> and <strong>News</strong>, in Project Settings → Layout Profiles, then build:</p>
+<pre><code class="language-text">Canvas
+├── Widgets                     (holds the real widgets)
+│   ├── MenuButtons             (Panel + Vertical Layout + Layout Slot Content: Menu)
+│   │   ├── Play / Options / Quit
+│   └── NewsPanel               (Panel + Layout Slot Content: News)
+│       ├── Headline / Details
+├── LandscapeLayout             (Panel + Horizontal Layout)
+│   ├── LeftColumn              (Panel + Layout Slot: Menu)
+│   └── RightColumn             (Panel + Layout Slot: News)
+└── PortraitLayout              (Panel + Vertical Layout)
+    ├── Top                     (Panel + Layout Slot: News)
+    └── Bottom                  (Panel + Layout Slot: Menu)
+</code></pre>
+<p>Both layouts stretch over the canvas with a 60-pixel margin and spacing 40. The slots are plain panels with a fixed size — <strong>LeftColumn</strong> 600 × 960 and <strong>RightColumn</strong> 1160 × 960 side by side, <strong>Top</strong> and <strong>Bottom</strong> 960 × 860 one above the other. <strong>MenuButtons</strong> and <strong>NewsPanel</strong> are anchored to stretch with zero offsets, so each one fills whatever slot it lands in.</p>
+<p>Now make each layout exist in one profile only, with the same recording workflow:</p>
+<ol>
+<li>With the Game panel on <strong>16:9</strong>, disable <strong>PortraitLayout</strong> (uncheck it in the Inspector). This is the base, so Landscape never shows it.</li>
+<li>Switch to <strong>9:16</strong>. Disable <strong>LandscapeLayout</strong> and enable <strong>PortraitLayout</strong>. Both changes are recorded for Portrait only.</li>
+</ol>
+<p>In Landscape the buttons sit in the left column and the news on the right; in Portrait the news jumps to the top and the buttons to the bottom. The Hierarchy shows the move too: the widgets are listed under the slot that holds them. The Layout Slot Content&#39;s inspector says where the widget is right now (<em>Now in slot of &#39;RightColumn&#39;</em> in Landscape, <em>Now in slot of &#39;Top&#39;</em> in Portrait).</p>
+<p><img src="/tutorials/layout-profiles-slots.png" alt="Layout Slot Content on the news panel, which the Portrait layout put in its top slot."></p>
+<blockquote>
+<p>[!TIP]
+Overrides and slots combine well: use slots to move whole blocks between containers, and overrides for the small tweaks inside each block.</p>
+</blockquote>
+<h2>Helpers that follow the screen</h2>
+<p>Three behaviours adapt by themselves whenever the screen changes. None of them needs profiles, but they are at their best together with them.</p>
+<table>
+<thead>
+<tr>
+<th>Behaviour</th>
+<th>What it does</th>
+<th>Fields</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Safe Area</strong> (UI → Layout)</td>
+<td>Keeps its RectTransform inside the part of the screen free of notches, rounded corners and system bars. Put it on a child of a screen-space canvas that holds the content, and leave backgrounds outside it so they still reach the edges.</td>
+<td><code>left</code>, <code>right</code>, <code>top</code>, <code>bottom</code> — which edges stay clear</td>
+</tr>
+<tr>
+<td><strong>Aspect Ratio Fitter</strong> (UI → Layout)</td>
+<td>Keeps its RectTransform at an aspect ratio: <em>Width Controls Height</em>, <em>Height Controls Width</em>, <em>Fit In Parent</em> (as large as possible inside the parent) or <em>Envelope Parent</em> (covers the parent, cropping the rest).</td>
+<td><code>aspectMode</code>, <code>aspectRatio</code> (16:9 is 1.78, a square is 1)</td>
+</tr>
+<tr>
+<td><strong>Camera Fit</strong> (on a Camera)</td>
+<td>Sets the camera&#39;s size while the game runs so a world area stays visible whatever the shape of the screen: <em>Fit</em> shows the whole area and more on the side with room left, <em>Fill</em> covers the screen and cuts the side that does not fit, <em>Width</em> / <em>Height</em> keep only that side. Pixel-perfect cameras are left alone.</td>
+<td><code>fitMode</code>, <code>area</code> (world units), <code>margin</code></td>
+</tr>
+</tbody></table>
+<p><img src="/tutorials/layout-profiles-helpers.png" alt="Safe Area and Aspect Ratio Fitter in the Inspector."></p>
+<h2>Scripting</h2>
+<p>Everything above works without code, but scripts can read and drive it. The profile API lives in <code>Window</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Returns</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Window::GetLayoutProfile()</code></td>
+<td>Name of the active profile (empty without profiles).</td>
+</tr>
+<tr>
+<td><code>Window::GetPreviousLayoutProfile()</code></td>
+<td>Name of the profile before the last change.</td>
+</tr>
+<tr>
+<td><code>Window::IsLayoutProfile(name)</code></td>
+<td>Whether that profile is active.</td>
+</tr>
+<tr>
+<td><code>Window::GetLayoutProfiles()</code></td>
+<td>Every profile name, in priority order.</td>
+</tr>
+<tr>
+<td><code>Window::GetLayoutSlotTags()</code></td>
+<td>Every slot tag name.</td>
+</tr>
+<tr>
+<td><code>Window::GetAspect()</code></td>
+<td>The width ÷ height the profile is picked from.</td>
+</tr>
+<tr>
+<td><code>Window::GetPixelDensity()</code></td>
+<td>Pixels per point of the screen.</td>
+</tr>
+<tr>
+<td><code>Window::GetDeviceOrientation()</code></td>
+<td>A <code>DeviceOrientation</code> (<code>LANDSCAPE_LEFT</code>, <code>LANDSCAPE_RIGHT</code>, <code>PORTRAIT</code>, <code>PORTRAIT_UPSIDE_DOWN</code>).</td>
+</tr>
+<tr>
+<td><code>Window::GetSafeArea()</code></td>
+<td>The safe area as a <code>Rectf</code>.</td>
+</tr>
+<tr>
+<td><code>Window::SetAllowedLayoutProfiles(names)</code> / <code>ClearAllowedLayoutProfiles()</code></td>
+<td>Narrow the profiles in use, or go back to the scene&#39;s own list.</td>
+</tr>
+</tbody></table>
+<h3>Reacting to a profile change</h3>
+<p>Any <code>CometBehaviour</code> can implement <code>OnLayoutProfileChanged</code>; it&#39;s called whenever the active profile changes:</p>
+<pre><code class="language-angelscript">using namespace CometEngine;
+
+class ProfileLabel : CometBehaviour
+{
+    void Start()
+    {
+        Debug::Log(&quot;Starting in &quot; + Window::GetLayoutProfile());
+    }
+
+    void OnLayoutProfileChanged(const string&amp;in profile, const string&amp;in previous)
+    {
+        Debug::Log(&quot;Layout changed from &quot; + previous + &quot; to &quot; + profile);
+
+        // Show a &quot;Rotate your device&quot; hint only in Portrait.
+        Entity hint = Entity::Find(&quot;RotateHint&quot;);
+        if (hint !is null)
+        {
+            hint.enabled = profile == &quot;Portrait&quot;;
+        }
+    }
+}
+</code></pre>
+<p>Code that isn&#39;t a behaviour can subscribe to the global <code>Window::onLayoutProfileChanged</code> (and <code>Window::onSafeAreaChanged</code>) delegates instead.</p>
+<h3>Locking a scene to one orientation from code</h3>
+<pre><code class="language-angelscript">using namespace CometEngine;
+
+class MatchStarter : CometBehaviour
+{
+    void Start()
+    {
+        // During the match, landscape only.
+        array&lt;string&gt; allowed = { &quot;Landscape&quot; };
+        Window::SetAllowedLayoutProfiles(allowed);
+    }
+
+    void OnDestroy()
+    {
+        // Back to the profiles the next scene allows.
+        Window::ClearAllowedLayoutProfiles();
+    }
+}
+</code></pre>
+<h3>Slots and overrides from code</h3>
+<pre><code class="language-angelscript">using namespace CometEngine;
+using namespace CometEngine::UI;
+
+class ShopLayout : CometBehaviour
+{
+    void Start()
+    {
+        LayoutSlotContent cart = LayoutSlotContent::Get(Entity::Find(&quot;CartPanel&quot;));
+
+        // In Portrait, put the cart in the &quot;Header&quot; slot instead of its default one.
+        cart.SetProfileSlot(&quot;Portrait&quot;, &quot;Header&quot;);
+        Debug::Log(&quot;Cart is now in: &quot; + cart.currentSlotId);
+
+        LayoutProfileOverrides overrides = LayoutProfileOverrides::Get(entity);
+        if (overrides !is null &amp;&amp; overrides.HasOverrides(&quot;Portrait&quot;))
+        {
+            Debug::Log(&quot;This panel changes in Portrait; base is &quot; + overrides.baseProfile);
+        }
+    }
+}
+</code></pre>
+<p>If a script changes a field that a profile also overrides, call <code>overrides.Apply()</code> afterwards: it writes the base values back and applies the active profile&#39;s values again. Likewise <code>LayoutSlotContent.Resolve()</code> moves a widget to the slot it belongs in right now, for instance after a script enabled or disabled a layout.</p>
+<h2>Tips</h2>
+<ul>
+<li><strong>Design the base first.</strong> Build the whole screen in the first profile, then switch the Game panel and record only the differences. The fewer overrides, the easier the screen is to maintain.</li>
+<li><strong>Prefer anchors to positions.</strong> A well-anchored RectTransform already survives aspect changes inside one profile; profiles are for the changes anchors can&#39;t express.</li>
+<li><strong>Keep the Record card in mind.</strong> If you meant to change the base, switch the Game panel back to a base-profile size or turn <strong>Record</strong> off first.</li>
+<li><strong>Profiles are picked from the game area</strong>, not from the physical screen — a desktop window resized to a tall shape gets the Portrait layout too.</li>
+</ul>
+<h2>Where to go next</h2>
+<p>Wire the menu&#39;s buttons to real gameplay in <a href="/tutorials/ui-system">Building User Interfaces</a>, or get it onto a phone with <a href="/tutorials/build-and-patches">Exporting Builds &amp; Shipping Patches</a>.</p>
+</article></main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2020 - 2026 Comet Engine. Created by <a href="https://www.linkedin.com/in/oriol-capdevila/" target="_blank" rel="noopener noreferrer" style="color: var(--accent-color); text-decoration: none; font-weight: 600;">Oriol Capdevila</a>.</p>
+    </div>
+  </footer>
+
+</body>
+
+</html>
